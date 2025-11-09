@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Deriv DIGIT Over/Under Web Bot</title>
+  <style>
+    body { font-family: Arial; background: #111; color: #0f0; padding: 20px; }
+    input, textarea { width: 100%; margin: 4px 0; padding: 6px; }
+    button { padding: 10px 20px; margin: 5px; font-size: 16px; cursor: pointer; }
+    pre { background: #000; padding: 15px; height: 200px; overflow-y: auto; border-radius: 8px; }
+    .config-box { background: #222; padding: 15px; border-radius: 8px; margin-bottom: 15px; }
+  </style>
+</head>
+<body>
+  <h2>🚀 Deriv DIGIT Over/Under Web Bot</h2>
+
+  <div class="config-box">
+    <label>APP_ID:</label>
+    <input id="app_id" value="110830">
+
+    <label>API_TOKEN:</label>
+    <input id="api_token" value="WSDL7KyHOaKrYDb">
+
+    <label>SYMBOL:</label>
+    <input id="symbol" value="R_10">
+
+    <label>STAKE:</label>
+    <input id="stake" value="0.35" type="number" step="0.01">
+
+    <label>DURATION (ticks):</label>
+    <input id="duration" value="10" type="number">
+
+    <label>TRADE_INTERVAL (ms):</label>
+    <input id="trade_interval" value="600" type="number">
+
+    <label>MAX_TOTAL_STAKE:</label>
+    <input id="max_total_stake" value="9.5" type="number" step="0.01">
+
+    <label>PREDICTION DIGIT (Barrier):</label>
+    <input id="prediction" value="7" type="number" min="0" max="9">
+  </div>
+
+  <button onclick="startBot()">▶ Start Bot</button>
+  <button onclick="stopBot()">⏹ Stop Bot</button>
+
+  <h3>📜 Bot Log</h3>
+  <pre id="log"></pre>
+
+  <script>
+    const logBox = document.getElementById("log");
+
+    function log(msg) {
+      logBox.textContent += msg + "\n";
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    async function startBot() {
+      log("▶ Starting bot...");
+      const config = {
+        APP_ID: document.getElementById("app_id").value,
+        API_TOKEN: document.getElementById("api_token").value,
+        SYMBOL: document.getElementById("symbol").value,
+        STAKE: parseFloat(document.getElementById("stake").value),
+        DURATION: parseInt(document.getElementById("duration").value),
+        TRADE_INTERVAL: parseInt(document.getElementById("trade_interval").value),
+        MAX_TOTAL_STAKE: parseFloat(document.getElementById("max_total_stake").value),
+        PREDICTION: parseInt(document.getElementById("prediction").value),
+      };
+
+      await fetch("/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(config),
+      });
+    }
+
+    async function stopBot() {
+      log("⏹ Stopping bot...");
+      await fetch("/stop");
+    }
+
+    const evtSource = new EventSource("/logs");
+    evtSource.onmessage = (event) => log(event.data);
+  </script>
+</body>
+</html>
